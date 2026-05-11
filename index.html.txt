@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; border-radius: 10px; padding: 2rem; max-width: 600px; width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+    h2 { color: #2b2d42; margin-bottom: .5rem; }
+    p.sub { color: #888; font-size: .9rem; margin-bottom: 1.5rem; }
+    textarea { width: 100%; padding: .8rem; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; resize: none; outline: none; }
+    textarea:focus { border-color: #ef233c; }
+    button { margin-top: 1rem; background: #2b2d42; color: #fff; border: none; padding: .75rem 2rem; border-radius: 6px; font-size: 1rem; cursor: pointer; width: 100%; }
+    button:hover { background: #ef233c; }
+    .results { margin-top: 1.5rem; display: none; }
+    .result-item { background: #f8f9fa; border-left: 4px solid #ef233c; border-radius: 4px; padding: 1rem 1.2rem; margin-bottom: .8rem; }
+    .result-item .label { font-size: .8rem; color: #888; text-transform: uppercase; letter-spacing: .08em; }
+    .result-item .value { font-size: 1.8rem; font-weight: 700; color: #2b2d42; }
+    .error { color: #ef233c; font-size: .85rem; margin-top: .5rem; display: none; }
+    .trace { background: #1a1a2e; color: #e8c47a; border-radius: 6px; padding: 1rem; font-size: .78rem; font-family: monospace; max-height: 200px; overflow-y: auto; margin-top: 1rem; display: none; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>📝 Analyse de Phrase</h2>
+  <p class="sub">Entrez une phrase qui se termine par un point ( . )</p>
+
+  <textarea id="phrase" rows="3" placeholder="Exemple : Bonjour tout le monde."></textarea>
+  <p class="error" id="error">⚠ La phrase doit se terminer par un point.</p>
+  <button onclick="analyser()">Analyser caractère par caractère</button>
+
+  <div class="results" id="results">
+    <div class="result-item">
+      <div class="label">Longueur de la phrase (nb de caractères)</div>
+      <div class="value" id="res-longueur">0</div>
+    </div>
+    <div class="result-item">
+      <div class="label">Nombre de mots</div>
+      <div class="value" id="res-mots">0</div>
+    </div>
+    <div class="result-item">
+      <div class="label">Nombre de voyelles</div>
+      <div class="value" id="res-voyelles">0</div>
+    </div>
+    <div class="trace" id="trace"></div>
+  </div>
+</div>
+
+<script>
+function analyser() {
+  const phrase = document.getElementById('phrase').value;
+  const erreur = document.getElementById('error');
+  const results = document.getElementById('results');
+  const traceBox = document.getElementById('trace');
+
+  // Vérification : la phrase doit se terminer par un point
+  if (!phrase.endsWith('.')) {
+    erreur.style.display = 'block';
+    results.style.display = 'none';
+    return;
+  }
+  erreur.style.display = 'none';
+
+  // ===== TROIS COMPTEURS =====
+  let compteurLongueur = 0;  // Compteur 1 : longueur
+  let compteurMots     = 0;  // Compteur 2 : mots
+  let compteurVoyelles = 0;  // Compteur 3 : voyelles
+
+  const voyelles = ['a','e','i','o','u','y','à','â','é','è','ê','î','ô','û'];
+  let trace = '';
+
+  // ===== LECTURE CARACTÈRE PAR CARACTÈRE =====
+  for (let i = 0; i < phrase.length; i++) {
+    const car = phrase[i]; // caractère courant
+
+    // Compteur 1 : on compte chaque caractère
+    compteurLongueur++;
+
+    // Compteur 2 : un espace = séparateur de mot
+    if (car === ' ') {
+      compteurMots++;
+    }
+
+    // Compteur 3 : on vérifie si c'est une voyelle
+    if (voyelles.includes(car.toLowerCase())) {
+      compteurVoyelles++;
+    }
+
+    // Trace pour visualisation
+    const type = car === '.' ? '← FIN' : car === ' ' ? '← espace' : voyelles.includes(car.toLowerCase()) ? '← voyelle' : '';
+    trace += `[${i}] '${car === ' ' ? '␣' : car}' ${type}\n`;
+  }
+
+  // Le dernier caractère est le point → on ajoute 1 pour le dernier mot
+  compteurMots++;
+
+  // Affichage des résultats
+  document.getElementById('res-longueur').textContent = compteurLongueur;
+  document.getElementById('res-mots').textContent = compteurMots;
+  document.getElementById('res-voyelles').textContent = compteurVoyelles;
+
+  traceBox.textContent = trace;
+  traceBox.style.display = 'block';
+  results.style.display = 'block';
+}
+</script>
+</body>
+</html>
